@@ -59,18 +59,19 @@ This section describes how to set up and run the Bank Management API.
     ```
 4. **Java Mail Configuration:**
 
-    This section describes how to configure Java Mail for sending email notifications. This functionality is optional and requires additional setup.
-    To enable email notifications, you need to add the following properties to your `application.properties` file:
+    Mail credentials are read from environment variables. For Gmail, enable 2-Step Verification on your Google account and generate an App Password. Use the Gmail address as the sender and the generated App Password, not your normal account password.
 
-    ```properties
-    spring.mail.host=smtp.example.com  # Replace with your SMTP server address
-    spring.mail.port=587                 # Replace with your SMTP server port (common: 587)
-    spring.mail.username=your-email@example.com  # Replace with your email address
-    spring.mail.password=your-email-password  # Replace with your email password
-    spring.mail.properties.mail.smtp.auth=true  # Enable SMTP authentication
-    spring.mail.properties.mail.smtp.starttls.enable=true  # Enable STARTTLS for secure communication
+    In PowerShell, set these variables in the same terminal before starting the application:
+
+    ```powershell
+    $env:MAIL_HOST = "smtp.gmail.com"
+    $env:MAIL_PORT = "587"
+    $env:MAIL_USERNAME = "your-address@gmail.com"
+    $env:MAIL_APP_PASSWORD = "your-16-character-app-password"
+    .\mvnw.cmd spring-boot:run
     ```
 
+    Do not commit the App Password. If you run the app from IntelliJ, add the same variables to the run configuration's environment variables.
 5. ** JWT Configuration (Security Sensitive):**
 
   This section describes how to configure JSON Web Tokens (JWT) for this project. JWT is used for user authentication and authorization. **Handling the JWT secret is crucial for security.**
@@ -131,7 +132,7 @@ This section describes how to set up and run the Bank Management API.
 
 9.  **Access the API:**
 
-    The API will be accessible at `http://localhost:8080/api/user/login`.
+    The API will be accessible at `http://localhost:8080/api/auth/log-in`.
 
 
 ## Security
@@ -145,7 +146,7 @@ This section describes the authentication flow for your API, which uses JWT (JSO
 
 To create a new user account:
 
-*   **Endpoint:** `POST [register](http://localhost:8080/api/user/register)`
+*   **Endpoint:** `POST [sign-up](http://localhost:8080/api/auth/sign-up)`
 *   **Request Body (JSON):**
 
     ```json
@@ -156,7 +157,6 @@ To create a new user account:
       "gender": "Male",
       "address": "Haldia",
       "stateOfOrigin": "West Bengal",
-      "accountNumber": "5678901234",
       "email": "xyz@gmail.com",
       "password":"12345",
       "role":"ADMIN",
@@ -193,12 +193,12 @@ To create a new user account:
 
 To obtain a JWT token:
 
-*   **Endpoint:** `POST [login](http://localhost:8080/api/user/login)`
+*   **Endpoint:** `POST [login](http://localhost:8080/api/auth/log-in)`
 *   **Request Body (JSON):**
 
     ```json
     {
-      "username": "user123",
+      "email": "xyz@gmail.com",
       "password": "securepassword" // In a real application, passwords should be hashed on the client-side before sending.
     }
     ```
@@ -227,8 +227,8 @@ Once you have obtained a JWT token from the login endpoint, you must include it 
 
 ### User Authentication
 
-*   `POST /api/user/login`: User login (to obtain a JWT).
-*   `POST /api/user/register`: User registration.
+*   `POST /api/auth/log-in`: User login (to obtain a JWT).
+*   `POST /api/auth/sign-up`: User registration.
 
 ### User Account Information
 

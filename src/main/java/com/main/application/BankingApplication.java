@@ -17,7 +17,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 				contact = @Contact(
 						name = "Sagar Boyal",
 						email = "sagarboyal.024@gmail.com",
-						url = "https://www.linkedin.com/in/sagarboyal/"
+					   	url = "https://www.linkedin.com/in/sagarboyal/"
 				),
 				license = @License(
 						name = "Github Link",

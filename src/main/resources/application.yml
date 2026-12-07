@@ -3,10 +3,10 @@ spring:
     name: BankingApplication
 
   datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
-    driver-class-name: ${DRIVER_CLASS}
+    url: jdbc:mysql://localhost:3306/login_db?useSSL=false
+    username: root
+    password: root@123
+    driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
     hibernate:
@@ -14,13 +14,13 @@ spring:
     show-sql: false
     properties:
       hibernate:
-        dialect: ${DB_DIALECT}
+        dialect: org.hibernate.dialect.MySQLDialect
 
   mail:
-    host: smtp.gmail.com
-    port: 587
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_APP_PASSWORD:}
     properties:
       mail:
         smtp:
@@ -29,6 +29,5 @@ spring:
             enable: true
 
 app:
-  jwt-secret: ${JWT_SECRET}
-  jwt-expiration: ${JWT_EXP_TIME}
-
+  jwt-secret: "ReplaceWithYourOwnLongRandomSecretKeyForDevelopment123456"
+  jwt-expiration: 3600000

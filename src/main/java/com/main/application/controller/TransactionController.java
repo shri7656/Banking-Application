@@ -3,6 +3,7 @@ package com.main.application.controller;
 import com.itextpdf.text.DocumentException;
 import com.main.application.entity.Transaction;
 import com.main.application.service.BankService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,10 +12,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.List;
 
 @RestController
+@Tag(name = "Account-Statement")
 @RequestMapping("/api/transaction")
 public class TransactionController {
     @Autowired
@@ -24,7 +26,7 @@ public class TransactionController {
     public ResponseEntity<List<Transaction>> generateBankStatement(@RequestParam String accountNumber,
                                                                    @RequestParam(required = false) String startDate,
                                                                    @RequestParam(required = false) String endDate)
-                                                                    throws DocumentException, FileNotFoundException {
+                                                                    throws DocumentException, IOException {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(bankService.generateStatement(accountNumber, startDate, endDate));
 

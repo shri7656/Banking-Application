@@ -2,6 +2,7 @@ package com.main.application.serviceImpl;
 
 import com.main.application.dto.EmailPropertiesDto;
 import com.main.application.service.EmailService;
+import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,16 +36,15 @@ public class EmailServiceImpl implements EmailService {
             javaMailSender.send(mailMessage);
             System.out.println("Mail sent successfully");
         } catch (MailException e) {
-            throw new RuntimeException(e);
+            log.error("Email notification delivery failed", e);
         }
     }
 
     @Override
     public void sendEmailWithAttachments(EmailPropertiesDto properties) {
         MimeMessage mimeMessage = javaMailSender.createMimeMessage();
-        MimeMessageHelper mimeMessageHelper;
         try {
-            mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
+            MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
             mimeMessageHelper.setFrom(senderEmail);
             mimeMessageHelper.setTo(properties.getRecipient());
             mimeMessageHelper.setText(properties.getMessageBody());
@@ -52,12 +52,14 @@ public class EmailServiceImpl implements EmailService {
 
             FileSystemResource systemResource = new FileSystemResource(new File(properties.getAttachment()));
             mimeMessageHelper.addAttachment(systemResource.getFilename(), systemResource);
-            javaMailSender.send(mimeMessage);
-
-            log.info("{} has been sent to user with email {}", systemResource.getFilename(), properties.getRecipient());
-
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+            try {
+                javaMailSender.send(mimeMessage);
+                log.info("{} has been sent to user with email {}", systemResource.getFilename(), properties.getRecipient());
+            } catch (MailException e) {
+                log.error("Statement email delivery failed", e);
+            }
+        } catch (MessagingException e) {
+            throw new IllegalStateException("Unable to prepare statement email attachment", e);
         }
     }
 }

@@ -4,6 +4,7 @@ import com.itextpdf.text.*;
 import com.main.application.dto.EmailPropertiesDto;
 import com.main.application.entity.Transaction;
 import com.main.application.entity.User;
+import com.main.application.exception.ResourceNotFoundException;
 import com.main.application.repository.TransactionRepo;
 import com.main.application.repository.UserRepo;
 import com.main.application.service.BankService;
@@ -13,7 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -28,12 +29,11 @@ public class BankServiceImpl implements BankService {
     private UserRepo userRepo;
     @Autowired
     private EmailService emailService;
-    private static final String FILE = PdfGeneratorUtil.generateFilePath();
 
     @Override
     public List<Transaction> generateStatement(String accountNumber,
                                                String startDate,
-                                               String endDate) throws FileNotFoundException, DocumentException {
+                                               String endDate) throws IOException, DocumentException {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
@@ -59,10 +59,12 @@ public class BankServiceImpl implements BankService {
                 })
                 .toList();
 
-        // generating bank statement pdf of user
         User userAccount = userRepo.findByAccountNumber(accountNumber);
+        if (userAccount == null) {
+            throw new ResourceNotFoundException(accountNumber, "account number");
+        }
 
-        PdfGeneratorUtil.generateStatementPdf(
+        String statementFile = PdfGeneratorUtil.generateStatementPdf(
                 startDate,
                 endDate,
                 userAccount,
@@ -73,7 +75,7 @@ public class BankServiceImpl implements BankService {
                 .recipient(userAccount.getEmail())
                 .subject("e-bank statements")
                 .messageBody("This is your last month transactions")
-                .attachment(FILE)
+                .attachment(statementFile)
                 .build();
 
         emailService.sendEmailWithAttachments(email);
