@@ -11,6 +11,7 @@ import com.main.application.payload.request.TransactionRequest;
 import com.main.application.payload.request.TransferRequest;
 import com.main.application.payload.request.UserRequest;
 import com.main.application.payload.response.BankResponse;
+import com.main.application.payload.response.UserProfileResponse;
 import com.main.application.repository.UserRepo;
 import com.main.application.jwt.JwtTokenProvider;
 import com.main.application.service.EmailService;
@@ -330,6 +331,30 @@ public class UserServiceImpl implements UserService {
                 return BankResponse.builder()
                         .responseCode(AccountConstraint.ACCOUNT_LOGIN_CODE)
                         .responseMessage(jwtTokenProvider.generateToken(authentication))
+                        .build();
+        }
+
+        @Override
+        public UserProfileResponse getUserProfile(String email) {
+                User user = userRepo.findByEmail(email)
+                        .orElseThrow(() -> new ResourceNotFoundException(email, "email"));
+
+                return UserProfileResponse.builder()
+                        .firstName(user.getFirstName())
+                        .lastName(user.getLastName())
+                        .otherName(user.getOtherName())
+                        .gender(user.getGender())
+                        .address(user.getAddress())
+                        .stateOfOrigin(user.getStateOfOrigin())
+                        .accountNumber(user.getAccountNumber())
+                        .accountBalance(user.getAccountBalance())
+                        .email(user.getEmail())
+                        .role(user.getRole())
+                        .phoneNumber(user.getPhoneNumber())
+                        .alternativePhoneNumber(user.getAlternativePhoneNumber())
+                        .status(user.getStatus())
+                        .createdAt(user.getCreatedAt())
+                        .modifiedAt(user.getModifiedAt())
                         .build();
         }
 

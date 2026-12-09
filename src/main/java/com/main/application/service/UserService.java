@@ -6,6 +6,7 @@ import com.main.application.payload.request.TransactionRequest;
 import com.main.application.payload.request.TransferRequest;
 import com.main.application.payload.request.UserRequest;
 import com.main.application.payload.response.BankResponse;
+import com.main.application.payload.response.UserProfileResponse;
 
 public interface UserService {
     BankResponse createAccount(UserRequest userRequest);
@@ -16,4 +17,5 @@ public interface UserService {
     BankResponse debitAccount(TransactionRequest transactionRequest);
     BankResponse transferAmount(TransferRequest transferRequest);
     BankResponse login(LoginDto loginDto);
+    UserProfileResponse getUserProfile(String email);
 }
